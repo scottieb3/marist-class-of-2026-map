@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Class of 2026 — College Matriculations</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: Georgia, serif;
+      background: #f5f5f2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+    .container {
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+      padding: 2rem 2rem 1.5rem;
+      max-width: 960px;
+      width: 100%;
+    }
+    #map { position: relative; width: 100%; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div id="map"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+const schools = [
+  {name:"American University",lat:38.9364,lon:-77.0855},
+  {name:"Anderson University",lat:34.5034,lon:-82.6482},
+  {name:"Arizona State University",lat:33.4242,lon:-111.9281},
+  {name:"Auburn University",lat:32.6099,lon:-85.4808},
+  {name:"Bard College",lat:42.0265,lon:-73.9096},
+  {name:"Belmont University",lat:36.1334,lon:-86.7956},
+  {name:"Berry College",lat:34.2987,lon:-85.1841},
+  {name:"Boston College",lat:42.3356,lon:-71.1685},
+  {name:"Boston University",lat:42.3505,lon:-71.1054},
+  {name:"Brown University",lat:41.8268,lon:-71.4025},
+  {name:"Butler University",lat:39.8403,lon:-86.1714},
+  {name:"Centre College",lat:37.6789,lon:-84.7722},
+  {name:"Clemson University",lat:34.6834,lon:-82.8374},
+  {name:"Coastal Carolina University",lat:33.7954,lon:-79.0181},
+  {name:"Colgate University",lat:42.8176,lon:-75.5302},
+  {name:"Columbia University",lat:40.8075,lon:-73.9626},
+  {name:"Cornell University",lat:42.4534,lon:-76.4735},
+  {name:"DePauw University",lat:39.6403,lon:-86.8625},
+  {name:"Elon University",lat:36.1018,lon:-79.5045},
+  {name:"Emerson College",lat:42.3527,lon:-71.0647},
+  {name:"Florida State University",lat:30.4418,lon:-84.2985},
+  {name:"Furman University",lat:34.9254,lon:-82.4404},
+  {name:"George Washington University",lat:38.8997,lon:-77.0480},
+  {name:"Georgetown University",lat:38.9076,lon:-77.0723},
+  {name:"Georgia College",lat:33.0801,lon:-83.2321},
+  {name:"Georgia Institute of Technology",lat:33.7756,lon:-84.3963},
+  {name:"Georgia State University",lat:33.7490,lon:-84.3860},
+  {name:"High Point University",lat:35.9557,lon:-80.0081},
+  {name:"Howard University",lat:38.9220,lon:-77.0197},
+  {name:"Indiana University Bloomington",lat:39.1682,lon:-86.5230},
+  {name:"John Carroll University",lat:41.4928,lon:-81.5220},
+  {name:"Kennesaw State University",lat:34.0234,lon:-84.5819},
+  {name:"Lafayette College",lat:40.6959,lon:-75.2193},
+  {name:"Lehigh University",lat:40.6068,lon:-75.3786},
+  {name:"Louisiana State University",lat:30.4133,lon:-91.1800},
+  {name:"Mississippi State University",lat:33.4557,lon:-88.7894},
+  {name:"North Carolina State University",lat:35.7872,lon:-78.6672},
+  {name:"Northwestern University",lat:42.0565,lon:-87.6753},
+  {name:"Purdue University",lat:40.4259,lon:-86.9081},
+  {name:"Rhodes College",lat:35.1533,lon:-90.0414},
+  {name:"Rice University",lat:29.7174,lon:-95.4018},
+  {name:"Saint Mary's College",lat:41.7003,lon:-86.4789},
+  {name:"Samford University",lat:33.4626,lon:-86.7895},
+  {name:"Southern Methodist University",lat:32.8413,lon:-96.7840},
+  {name:"Texas Christian University",lat:32.7096,lon:-97.3627},
+  {name:"The Ohio State University",lat:40.0067,lon:-83.0305},
+  {name:"The University of Alabama",lat:33.2148,lon:-87.5401},
+  {name:"The University of Tennessee",lat:35.9544,lon:-83.9282},
+  {name:"Tufts University",lat:42.4075,lon:-71.1190},
+  {name:"US Air Force Academy",lat:39.0067,lon:-104.8811},
+  {name:"US Military Academy",lat:41.3912,lon:-73.9548},
+  {name:"US Naval Academy",lat:38.9832,lon:-76.4822},
+  {name:"University of Alabama Huntsville",lat:34.7248,lon:-86.6399},
+  {name:"University of Colorado Boulder",lat:40.0076,lon:-105.2659},
+  {name:"University of Florida",lat:29.6436,lon:-82.3549},
+  {name:"University of Georgia",lat:33.9480,lon:-83.3774},
+  {name:"University of Houston",lat:29.7199,lon:-95.3422},
+  {name:"University of Kentucky",lat:38.0306,lon:-84.5037},
+  {name:"University of Maryland",lat:38.9869,lon:-76.9426},
+  {name:"University of Michigan",lat:42.2780,lon:-83.7382},
+  {name:"University of Mississippi",lat:34.3654,lon:-89.5377},
+  {name:"UNC Chapel Hill",lat:35.9049,lon:-79.0469},
+  {name:"University of North Georgia",lat:34.5237,lon:-83.9874},
+  {name:"University of Notre Dame",lat:41.7056,lon:-86.2353},
+  {name:"University of Pittsburgh",lat:40.4444,lon:-79.9608},
+  {name:"University of South Carolina",lat:33.9960,lon:-81.0299},
+  {name:"University of Utah",lat:40.7649,lon:-111.8421},
+  {name:"University of Virginia",lat:38.0336,lon:-78.5080},
+  {name:"Vanderbilt University",lat:36.1447,lon:-86.8027},
+  {name:"Virginia Tech",lat:37.2284,lon:-80.4234},
+  {name:"Wake Forest University",lat:36.1326,lon:-80.2759},
+  {name:"Washington and Lee University",lat:37.7882,lon:-79.4428},
+  {name:"Washington University in St. Louis",lat:38.6488,lon:-90.3108},
+  {name:"Wofford College",lat:34.9476,lon:-81.9374},
+  {name:"Yale University",lat:41.3163,lon:-72.9223}
+];
+
+const offCampus = [
+  {name:"Univ. of St Andrews", location:"St Andrews, Scotland"},
+  {name:"Univ. Ana G. Méndez", location:"Puerto Rico"}
+];
+
+const mapFill    = '#e8e8e4';
+const mapStroke  = '#c8c8c2';
+const dotColor   = '#4a90c4';
+const dotStroke  = '#2a6090';
+const textColor  = '#333';
+const subtextColor = '#777';
+const bgColor    = 'rgba(255,255,255,0.92)';
+const borderColor = '#ccc';
+
+const W = 900, H = 560;
+
+const svg = d3.select('#map').append('svg')
+  .attr('viewBox', `0 0 ${W} ${H}`)
+  .attr('width', '100%')
+  .style('display', 'block');
+
+const projection = d3.geoAlbersUsa().scale(1100).translate([450, 270]);
+const path = d3.geoPath(projection);
+
+const tooltip = d3.select('#map').append('div')
+  .style('position', 'absolute')
+  .style('pointer-events', 'none')
+  .style('opacity', 0)
+  .style('background', bgColor)
+  .style('border', `0.5px solid ${borderColor}`)
+  .style('border-radius', '6px')
+  .style('padding', '6px 10px')
+  .style('font-size', '12px')
+  .style('color', textColor)
+  .style('font-family', 'Georgia, serif')
+  .style('max-width', '180px')
+  .style('line-height', '1.4')
+  .style('box-shadow', '0 1px 4px rgba(0,0,0,0.12)');
+
+d3.json('https://cdn.jsdelivr.net/npm/us-atlas@3/states-10m.json').then(us => {
+  const states = topojson.feature(us, us.objects.states);
+
+  svg.append('g').selectAll('path')
+    .data(states.features)
+    .join('path')
+    .attr('d', path)
+    .attr('fill', mapFill)
+    .attr('stroke', mapStroke)
+    .attr('stroke-width', 0.5);
+
+  svg.append('path')
+    .datum(topojson.mesh(us, us.objects.states, (a, b) => a === b))
+    .attr('d', path)
+    .attr('fill', 'none')
+    .attr('stroke', mapStroke)
+    .attr('stroke-width', 0.5);
+
+  const dotGroup = svg.append('g');
+  dotGroup.selectAll('circle')
+    .data(schools)
+    .join('circle')
+    .attr('cx', d => { const p = projection([d.lon, d.lat]); return p ? p[0] : -999; })
+    .attr('cy', d => { const p = projection([d.lon, d.lat]); return p ? p[1] : -999; })
+    .attr('r', 5.5)
+    .attr('fill', dotColor)
+    .attr('fill-opacity', 0.65)
+    .attr('stroke', dotStroke)
+    .attr('stroke-width', 1)
+    .style('cursor', 'pointer')
+    .on('mouseover', function(event, d) {
+      d3.select(this).attr('r', 8).attr('fill-opacity', 1);
+      const mapRect = document.getElementById('map').getBoundingClientRect();
+      const cx = parseFloat(d3.select(this).attr('cx'));
+      const cy = parseFloat(d3.select(this).attr('cy'));
+      const svgRect = svg.node().getBoundingClientRect();
+      const scaleX = svgRect.width / W;
+      const scaleY = svgRect.height / H;
+      tooltip
+        .style('opacity', 1)
+        .html(d.name)
+        .style('left', (cx * scaleX + svgRect.left - mapRect.left - 90) + 'px')
+        .style('top',  (cy * scaleY + svgRect.top  - mapRect.top  - 44) + 'px');
+    })
+    .on('mouseout', function() {
+      d3.select(this).attr('r', 5.5).attr('fill-opacity', 0.65);
+      tooltip.style('opacity', 0);
+    });
+
+  const annotBox = svg.append('g').attr('transform', `translate(${W - 220}, ${H - 118})`);
+  annotBox.append('rect')
+    .attr('width', 208).attr('height', 108)
+    .attr('rx', 5)
+    .attr('fill', bgColor)
+    .attr('stroke', borderColor)
+    .attr('stroke-width', 0.5);
+
+  annotBox.append('text')
+    .attr('x', 10).attr('y', 20)
+    .attr('font-size', 10).attr('font-weight', 600)
+    .attr('fill', subtextColor)
+    .attr('font-family', 'Georgia, serif')
+    .attr('letter-spacing', '0.08em')
+    .text('OUTSIDE CONTINENTAL US');
+
+  offCampus.forEach((d, i) => {
+    const y = 42 + i * 34;
+    annotBox.append('circle')
+      .attr('cx', 18).attr('cy', y).attr('r', 5.5)
+      .attr('fill', dotColor).attr('fill-opacity', 0.65)
+      .attr('stroke', dotStroke).attr('stroke-width', 1);
+    annotBox.append('text')
+      .attr('x', 32).attr('y', y - 4)
+      .attr('font-size', 12).attr('fill', textColor)
+      .attr('font-family', 'Georgia, serif')
+      .text(d.name);
+    annotBox.append('text')
+      .attr('x', 32).attr('y', y + 10)
+      .attr('font-size', 10).attr('fill', subtextColor)
+      .attr('font-family', 'Georgia, serif')
+      .text(d.location);
+  });
+
+  svg.append('text')
+    .attr('x', 20).attr('y', H - 14)
+    .attr('font-size', 11).attr('fill', subtextColor)
+    .attr('font-family', 'Georgia, serif')
+    .text('Class of 2026 matriculations · hover to identify');
+
+  svg.append('text')
+    .attr('x', 20).attr('y', 32)
+    .attr('font-size', 20).attr('font-weight', 500)
+    .attr('fill', textColor)
+    .attr('font-family', 'Georgia, serif')
+    .text('Where the class of 2026 is heading');
+
+  svg.append('text')
+    .attr('x', 20).attr('y', 52)
+    .attr('font-size', 12).attr('fill', subtextColor)
+    .attr('font-family', 'Georgia, serif')
+    .text('75 colleges across 30+ states · as of May 4');
+});
+</script>
+</body>
+</html>
